@@ -1,0 +1,96 @@
+Angela Ding
+ad1646
+
+Lucas Bandeira
+lcb156
+
+Project 4: Nim
+===============
+
+Overview of the project:
+    This project implements Nimd, TCP based game server that allows two players to play the game of Nim using custom  message protocols called Nim Game Protocol (NGP).
+
+Test Plan:
+    The way that we are testing our Nimd server is by using two clients and verifying the NGP messages. We test the gameplay by sending both valid and invalid move commands, looking at the board updates, checking win detection and the error handling. We also tets our diconnect and forefeit scenerios. 
+
+Descriptions of the Files:
+game.c:
+    - Handles OPEN messages
+    - Starts Match
+    - Process MOVE messages
+    - Detect illegal movements
+    - Win detection and sending OVER
+    - Handles when player disconnects
+    - Board updates
+
+game.h:
+    - declares open, match, move, and disconnect
+    - helper that checks for name uniqueness
+
+ngp.h
+    - Declares functions that the network must implement
+    - ngp messages (WAIT, NAME, PLAY, OVER, FAIL)
+
+ngp.c
+    - Implements the NGP functions the game uses 
+    - Handles message formats and writing to the network socket
+
+player.c
+    - Resetting state fields
+    - Clear name buffers
+    - Clear owned piles
+    - Setting default player number, turn, pointer, and game state.
+
+player.h
+    - Defines the Player data structure and player state
+    - Enum PlayerState
+    - Fields for name, turn flag, and player number
+    - Pile Arryas
+
+protocol.c
+    - Implements the Nim Game Protocols
+    - Sends message to clients
+    - parse messages from clients
+    -handles message framing, field counts, and validation
+
+protocol.h
+    - Declares constant and struct for NGP
+    - Declares the send and read functions
+
+network.c
+    - Implements network helper functions
+    - Creates listening TCP socket
+    - Accepts incoming connections
+    - Connects to remote host
+    - Handles reading and writing to sockets
+
+network.h
+    - Declares network helper functions
+    - System headers
+
+nimd.c
+    - Main server
+    - Accepts player connections
+    - Handles handshakes
+    - Starts game when there are two players 
+    - Uses fork()
+    - Handles signals for shutdown
+
+
+Description of the Tests:
+
+protocol_test
+
+	- Tests the NGP protocol
+	- It sends OPEN|name, PLAY|next_turn|piles, and OVER|winner|piles|reason through socketpair and checks the output to what it is expected
+	- It also builds a deliberately too-long body and checks that proto_send rejects it.
+
+network_test
+	- Tets the net_read and net_write helpers with socketpair
+	- Tests a normal, short message text and a large too-long text
+
+For mind, player, game, ngp:
+
+	- Started nimd on a local port and connected the processes
+	- Manually verified and tested.
+
